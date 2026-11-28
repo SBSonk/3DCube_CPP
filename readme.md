@@ -1,9 +1,13 @@
 ## 3DCUBE
 - Basic platformer movement implementation heavily inspired by Super Mario 64 in C++.
 
-Dependencies:
+### Dependencies:
 - SDL2 / GLAD Loader | Rendering
 - GLM
 
-Examples:
+### Examples:
 - TBA
+
+### References:
+- [Make spinning 3D shapes in SDL2 and OpenGL | Hadi](https://hadicya.dev/part-1-make-spinning-3d-shapes-in-sdl2-and-opengl)
+- [A Simple Entity Component System (ECS) [C++] | Austin Morlan](https://austinmorlan.com/posts/entity_component_system/);
