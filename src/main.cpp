@@ -51,7 +51,7 @@ int main(int argc, char* argv[])
         // init mesh
         std::vector<Rendering::Mesh> activeMeshes = {
             Rendering::Procedural::PrimitiveBox(glm::vec3(1.f)),
-            Rendering::Procedural::PrimitiveBox(glm::vec3(1.f)),
+            Rendering::Procedural::PrimitivePyramid(v3(1.f, 2.f, 1.f)),
             Rendering::Procedural::PrimitiveBox(glm::vec3(1.f))
         };
 

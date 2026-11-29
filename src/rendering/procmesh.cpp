@@ -42,7 +42,32 @@ namespace Rendering::Procedural
         return Rendering::Mesh(vertices, sizeof(vertices), triangles, sizeof(triangles));
     }
 
-    Rendering::Mesh PrimitivePyramid(const glm::vec3 size);
+    Rendering::Mesh PrimitivePyramid(const glm::vec3 size)
+    {
+        printf("Generating Primitive Pyramid [%f, %f, %f]\n", size.x, size.y, size.z);
+
+        GLfloat vertices[] = {
+            0.f     * size.x, .5f   * size.y, 0.f   * size.z,          // 0 tippy top
+
+            .5f     * size.x, -.5f  * size.y, .5f   * size.z,         // 1 front bottom right
+            -.5f    * size.x, -.5   * size.y, .5f   * size.z,         // 2 front bot left
+            .5f     * size.x, -.5   * size.y, -.5f  * size.z,         // 3 back bot right
+            -.5f    * size.x, -.5   * size.y, -.5f  * size.z,        // 4 back bot left
+        };
+
+        GLuint triangles[] = {
+            0, 1, 2,
+            0, 1, 3,
+            0, 3, 4,
+            0, 4, 2,
+
+            1, 4, 2,
+            1, 4, 3
+        };
+
+        return Rendering::Mesh(vertices, sizeof(vertices), triangles, sizeof(triangles));
+    }
+
     Rendering::Mesh PrimitiveSphere(const unsigned int segments, const unsigned int rings, const float radius);
 
 }
