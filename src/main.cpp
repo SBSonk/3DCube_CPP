@@ -92,7 +92,10 @@ int main(int argc, char* argv[])
                     HandleInputEvent(&event);
                 }
             }
-            
+
+            // close game
+            if (IsButtonPressed(InputButton::KEY_ESCAPE)) gameFinished = true;
+
             // clear frame buff
             glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
 

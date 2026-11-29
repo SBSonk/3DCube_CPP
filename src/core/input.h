@@ -14,6 +14,8 @@ enum class InputButton
 {
     NONE,
 
+    KEY_ESCAPE,
+
     KEY_W,
     KEY_A,
     KEY_S,
@@ -43,11 +45,18 @@ void HandleInputLifetime(); // Clears finished inputs and sets to None
 
 GameInput Input();
 
+// Getters
+const bool IsButtonPressed(const InputButton button);
+const bool IsButtonHeld(const InputButton button);
+const bool IsButtonReleased(const InputButton button);
+
 // Helpers
 inline constexpr char *InputButtonToString(const InputButton button)
 {
     switch(button)
     {
+        case InputButton::KEY_ESCAPE: return "ESCAPE";
+
         case InputButton::KEY_W: return "W";
         case InputButton::KEY_A: return "A";
         case InputButton::KEY_S: return "S";
@@ -78,6 +87,8 @@ inline constexpr InputButton SDLKeyToInputButton(const SDL_Keycode keycode)
 {
     switch(keycode)
     {
+        case SDLK_ESCAPE: return InputButton::KEY_ESCAPE;
+
         case SDLK_w: return InputButton::KEY_W;
         case SDLK_a: return InputButton::KEY_A;
         case SDLK_s: return InputButton::KEY_S;

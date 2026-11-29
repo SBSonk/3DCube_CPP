@@ -5,20 +5,22 @@
 
 std::map<const InputButton, ButtonState> inputMap;
 
-void RegisterInput(const InputButton input)
+void RegisterInput(const InputButton button)
 {
-    if (inputMap.count(input) > 0)
+    if (inputMap.count(button) > 0)
     {
-        printf("[ERROR] \tINPUT: KEY \"%s\" already registed.\n", InputButtonToString(input));
+        printf("[ERROR] \tINPUT: KEY \"%s\" already registed.\n", InputButtonToString(button));
     }
 
-    inputMap[input] = ButtonState::NONE;
-    printf("[LOG] \tINPUT: KEY [%s] successfully registed.\n", InputButtonToString(input));
+    inputMap[button] = ButtonState::NONE;
+    printf("[LOG] \tINPUT: KEY [%s] successfully registed.\n", InputButtonToString(button));
 }
 
 void InitializeInputSystem()
 {
     // register inputs
+    RegisterInput(InputButton::KEY_ESCAPE);
+    
     RegisterInput(InputButton::KEY_W);
     RegisterInput(InputButton::KEY_S);
     RegisterInput(InputButton::KEY_A);
@@ -84,4 +86,35 @@ void HandleInputLifetime()
         // Release
         if (val == ButtonState::RELEASED_THIS_FRAME) inputMap[key] = ButtonState::NONE;
     }
+}
+
+// Getters 
+const bool IsButtonPressed(const InputButton button)
+{
+    if (inputMap.count(button) == 0)
+    {
+        printf("[ERROR] \tINPUT: KEY \"%s\" not registed.\n", InputButtonToString(button));
+    }
+
+    return inputMap[button] == ButtonState::PRESSED_THIS_FRAME;
+}
+
+const bool IsButtonHeld(const InputButton button)
+{
+    if (inputMap.count(button) == 0)
+    {
+        printf("[ERROR] \tINPUT: KEY \"%s\" not registed.\n", InputButtonToString(button));
+    }
+
+    return inputMap[button] == ButtonState::HELD;
+}
+
+const bool IsButtonReleased(const InputButton button)
+{
+    if (inputMap.count(button) == 0)
+    {
+        printf("[ERROR] \tINPUT: KEY \"%s\" not registed.\n", InputButtonToString(button));
+    }
+
+    return inputMap[button] == ButtonState::RELEASED_THIS_FRAME;
 }
