@@ -45,13 +45,25 @@ int main(int argc, char* argv[])
         printf("SDL Successfully Initialized.\n");
 
         // init mesh
-        Rendering::Mesh cube = Rendering::Procedural::PrimitiveBox(glm::vec3(2.f));
+        std::vector<Rendering::Mesh> activeMeshes = {
+            Rendering::Procedural::PrimitiveBox(glm::vec3(1.f)),
+            Rendering::Procedural::PrimitiveBox(glm::vec3(1.f)),
+            Rendering::Procedural::PrimitiveBox(glm::vec3(1.f))
+        };
+
+        std::vector<glm::vec3> positions = {
+            glm::vec3(0.f, 0.f, -3.f),
+            glm::vec3(1.f, 0.f, -2.f),
+            glm::vec3(-1.f, 0.f, -1.f),
+        };
 
         // load mat
         GLuint programID = Rendering::LoadShaders("src/rendering/shaders/vertex.glsl", "src/rendering/shaders/frag.glsl");
         if (programID == 1) return 0;
 
         bool done = false;
+
+        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
         Uint32 lastUpdate = SDL_GetTicks();
         while(!done)
@@ -74,32 +86,33 @@ int main(int argc, char* argv[])
             // prepare for next frame
             glUseProgram(programID); // use mat
 
-            // project cube
-            // model matrix
-            
-            glm::mat4 modelMatrix = glm::mat4(1.0f);
-            modelMatrix = glm::rotate(modelMatrix, glm::radians(50.f) * dt, glm::vec3(0.5f, 1.f, 0.f));
-
-            // transform matrix
-            glm::mat4 viewMatrix = glm::mat4(1.f);
-            viewMatrix = glm::translate(viewMatrix, glm::vec3(0.f, 0.f, -3.f));
-
             // camera matrix
             glm::mat4 projectionMatrix = glm::perspective(FOV_VERTICAL, ASPECT_RATIO, NEAR_CLIP_PLANE, FAR_CLIP_PLANE);
 
-            // apply trs to vertex shader
-            int modelLoc = glGetUniformLocation(programID, "model");
-            glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(modelMatrix));
-
-            int viewLoc = glGetUniformLocation(programID, "view");
-            glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(viewMatrix));
-
+            // pass matrices that are the same for all
             int projectionLoc = glGetUniformLocation(programID, "projection");
             glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projectionMatrix));
-        
-            glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
-            cube.draw();
+            // loop through all meshes and push matrices into shader
+            for (int i = 0; i < activeMeshes.size(); i++)
+            {
+                // model matrix
+                glm::mat4 modelMatrix = glm::mat4(1.0f);
+                modelMatrix = glm::rotate(modelMatrix, glm::radians(50.f) * dt * ((i+1) / 2.f), glm::vec3(0.5f, 1.f, 0.f));
+
+                // transform matrix
+                glm::mat4 viewMatrix = glm::mat4(1.f);
+                viewMatrix = glm::translate(viewMatrix, positions[i]);
+
+                // apply trs to vertex shader
+                int modelLoc = glGetUniformLocation(programID, "model");
+                glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(modelMatrix));
+
+                int viewLoc = glGetUniformLocation(programID, "view");
+                glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(viewMatrix));
+
+                activeMeshes[i].draw();
+            }
 
             SDL_GL_SwapWindow(window);
         }
