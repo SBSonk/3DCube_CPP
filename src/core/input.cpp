@@ -106,7 +106,7 @@ const bool IsButtonHeld(const InputButton button)
         printf("[ERROR] \tINPUT: KEY \"%s\" not registed.\n", InputButtonToString(button));
     }
 
-    return inputMap[button] == ButtonState::HELD;
+    return inputMap[button] == ButtonState::HELD || inputMap[button] == ButtonState::PRESSED_THIS_FRAME;
 }
 
 const bool IsButtonReleased(const InputButton button)
