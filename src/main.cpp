@@ -4,6 +4,7 @@
 
 #include "rendering/loadshader.h"
 #include "rendering/mesh.h"
+#include "rendering/procmesh.h"
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -41,13 +42,13 @@ int main(int argc, char* argv[])
 
         gladLoadGLLoader(SDL_GL_GetProcAddress);
 
-        std::cout << "SDL Successfully Initialized.";
+        printf("SDL Successfully Initialized.\n");
 
         // init mesh
-        Mesh cube = Mesh();
+        Rendering::Mesh cube = Rendering::Procedural::PrimitiveBox(glm::vec3(2.f));
 
         // load mat
-        GLuint programID = LoadShaders("src/rendering/shaders/vertex.glsl", "src/rendering/shaders/frag.glsl");
+        GLuint programID = Rendering::LoadShaders("src/rendering/shaders/vertex.glsl", "src/rendering/shaders/frag.glsl");
         if (programID == 1) return 0;
 
         bool done = false;

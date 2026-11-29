@@ -2,4 +2,7 @@
 
 #include <glad/glad.h>
 
-GLuint LoadShaders(const char *vertexPath, const char *fragmentPath);
+namespace Rendering
+{
+    GLuint LoadShaders(const char *vertexPath, const char *fragmentPath);
+}

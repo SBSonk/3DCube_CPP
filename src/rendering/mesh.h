@@ -2,11 +2,14 @@
 
 #include <glad/glad.h>
 
-class Mesh
+namespace Rendering
 {
-    public: 
-        Mesh();
-        void draw();
-    private:
-        GLuint vertex_array_id, vertex_buffer, element_buffer, vertex_size;
-};
+    class Mesh
+    {
+        public: 
+            Mesh(const GLfloat vertices[], const size_t vertices_size, const GLuint triangles[], const size_t triangles_size);
+            void draw();
+        private:
+            GLuint vertex_array_id, vertex_buffer, element_buffer, vertex_size;
+    };
+}
