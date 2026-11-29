@@ -6,6 +6,8 @@
 #include "rendering/mesh.h"
 #include "rendering/procmesh.h"
 
+#include "core/input.h"
+
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -61,21 +63,34 @@ int main(int argc, char* argv[])
         GLuint programID = Rendering::LoadShaders("src/rendering/shaders/vertex.glsl", "src/rendering/shaders/frag.glsl");
         if (programID == 1) return 0;
 
-        bool done = false;
 
         glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
+        // register core systems
+        InitializeInputSystem();
+
+        bool gameFinished = false;
         Uint32 lastUpdate = SDL_GetTicks();
-        while(!done)
+        while(!gameFinished)
         {
             Uint32 current = SDL_GetTicks();
 
             glViewport(0, 0, window_width, window_height);
 
+            HandleInputLifetime();
+
             SDL_Event event;
             while (SDL_PollEvent(&event))
             {
-                if (event.type == SDL_QUIT) done = true;
+                if (event.type == SDL_QUIT) 
+                {
+                    gameFinished = true;
+                } 
+                else 
+                {
+                    // poll regular input
+                    HandleInputEvent(&event);
+                }
             }
             
             // clear frame buff

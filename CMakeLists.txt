@@ -14,10 +14,17 @@ add_executable(spinning-shapes
     vendored/glad/src/glad.c
     src/main.cpp
     
+    src/core/defs.h
+
+    src/core/input.h
+    src/core/input.cpp
+
     src/rendering/loadshader.h
     src/rendering/loadshader.cpp
+
     src/rendering/mesh.h
     src/rendering/mesh.cpp
+
     src/rendering/procmesh.h
     src/rendering/procmesh.cpp
 )
