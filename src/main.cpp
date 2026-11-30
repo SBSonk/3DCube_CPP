@@ -52,7 +52,7 @@ int main(int argc, char* argv[])
         std::vector<Rendering::Mesh> activeMeshes = {
             Rendering::Procedural::PrimitiveBox(glm::vec3(1.f)),
             Rendering::Procedural::PrimitivePyramid(v3(1.f, 2.f, 1.f)),
-            Rendering::Procedural::PrimitiveBox(glm::vec3(1.f))
+            Rendering::Procedural::PrimitiveSphere(8, 5, .5f)
         };
 
         std::vector<glm::vec3> positions = {
@@ -129,7 +129,7 @@ int main(int argc, char* argv[])
 
                 cameraPosition += moveDistance * dt;
 
-                printf("Position: [%f, %f, %f]\n", cameraPosition.x, cameraPosition.y, cameraPosition.z);
+                //printf("Position: [%f, %f, %f]\n", cameraPosition.x, cameraPosition.y, cameraPosition.z);
             }
 
             int viewLoc = glGetUniformLocation(programID, "view");
@@ -154,8 +154,6 @@ int main(int argc, char* argv[])
                 // apply trs to vertex shader
                 int modelLoc = glGetUniformLocation(programID, "model");
                 glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(modelMatrix));
-
-                
 
                 activeMeshes[i].draw();
             }
