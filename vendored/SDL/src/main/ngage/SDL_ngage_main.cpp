@@ -20,6 +20,10 @@
 
 extern "C" int main(int argc, char *argv[]);
 
+void UpdateInputSystem(bool &gameFinished);
+
+void Render(GLuint programID, const float FOV_VERTICAL, const float ASPECT_RATIO, const float NEAR_CLIP_PLANE, const float FAR_CLIP_PLANE, v3 &cameraPosition, std::vector<Rendering::Mesh> &activeMeshes, float dt, std::vector<glm::vec3> &positions, SDL_Window *window);
+
 TInt E32Main()
 {
     /*  Get the clean-up stack */
