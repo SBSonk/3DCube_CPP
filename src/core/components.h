@@ -1,6 +1,7 @@
 #pragma once
 
-#include "core/defs.h"
+#include "defs.h"
+#include <glad/glad.h>
 
 namespace CO
 {
@@ -9,5 +10,11 @@ namespace CO
         v3 position;
         quat rotation;
         v3 scale;
+    };
+
+    struct Mesh
+    {
+        bool active;
+        GLuint vertex_array_id, vertex_buffer, element_buffer, vertex_size;
     };
 }

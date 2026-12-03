@@ -2,7 +2,7 @@
 
 #include "defs.h"
 #include "componentarray.hpp"
-#include <map>
+#include <unordered_map>
 #include <memory>
 
 class ComponentManager
@@ -26,7 +26,7 @@ class ComponentManager
         {
             const char* typeName = typeid(T).name();
 
-            assert(componentTypes.find(typeName) == componentTypes.end() && "[ERROR] Component not registered before use.");
+            assert(componentTypes.find(typeName) != componentTypes.end() && "[ERROR] Component not registered before use.");
 
             return componentTypes[typeName];
         }
@@ -72,7 +72,7 @@ class ComponentManager
 
             assert(componentTypes.find(typeName) != componentTypes.end() && "[ERROR] Component not registered before use.");
 
-            return std::static_pointer_cast<ComponentArray<T>>(componentArray[typeName]);
+            return std::static_pointer_cast<ComponentArray<T>>(componentArrays[typeName]);
         }
 
 };

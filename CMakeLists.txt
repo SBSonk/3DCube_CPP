@@ -30,11 +30,13 @@ add_executable(spinning-shapes
     src/rendering/loadshader.h
     src/rendering/loadshader.cpp
 
-    src/rendering/mesh.h
-    src/rendering/mesh.cpp
-
+    # src/rendering/mesh.h
+    # src/rendering/mesh.cpp
     src/rendering/procmesh.h
     src/rendering/procmesh.cpp
+
+    src/rendering/renderersystem.h
+    src/rendering/renderersystem.cpp
 )
 
 target_include_directories(spinning-shapes PRIVATE

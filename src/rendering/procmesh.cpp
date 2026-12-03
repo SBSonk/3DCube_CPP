@@ -5,14 +5,15 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/constants.hpp>
 
+#include "../core/components.h"
+
 namespace Rendering::Procedural
 {
-
-    Rendering::Mesh PrimitiveBox(const glm::vec3 size)
+    MeshDefinition PrimitiveBox(const glm::vec3 size)
     {
         // generate square verts
         printf("Generating Primitive Box [%f, %f, %f]\n", size.x, size.y, size.z);
-        GLfloat vertices[] = {
+        std::vector<GLfloat> vertices = {
             .5f     * size.x, -.5f  * size.y, .5f   * size.z,       // bot right            0
             -.5f    * size.x, -.5f  * size.y, .5f   * size.z,       // bot left             1
             .5f     * size.x, .5f   * size.y, .5f   * size.z,       // top right            2
@@ -24,7 +25,7 @@ namespace Rendering::Procedural
         };
 
         // generate tris
-        GLuint triangles[] = {
+        std::vector<GLuint> triangles = {
             0, 2, 1,
             1, 2, 3, // front
 
@@ -44,23 +45,23 @@ namespace Rendering::Procedural
             5, 6, 7
         };
 
-        return Rendering::Mesh(vertices, sizeof(vertices), triangles, sizeof(triangles));
+        return MeshDefinition{vertices, triangles};
     }
 
-    Rendering::Mesh PrimitivePyramid(const glm::vec3 size)
+    MeshDefinition PrimitivePyramid(const glm::vec3 size)
     {
         printf("Generating Primitive Pyramid [%f, %f, %f]\n", size.x, size.y, size.z);
 
-        GLfloat vertices[] = {
+        std::vector<GLfloat> vertices = {
             0.f     * size.x, .5f   * size.y, 0.f   * size.z,          // 0 tippy top
 
             .5f     * size.x, -.5f  * size.y, .5f   * size.z,         // 1 front bottom right
-            -.5f    * size.x, -.5   * size.y, .5f   * size.z,         // 2 front bot left
-            .5f     * size.x, -.5   * size.y, -.5f  * size.z,         // 3 back bot right
-            -.5f    * size.x, -.5   * size.y, -.5f  * size.z,        // 4 back bot left
+            -.5f    * size.x, -.5f   * size.y, .5f   * size.z,         // 2 front bot left
+            .5f     * size.x, -.5f   * size.y, -.5f  * size.z,         // 3 back bot right
+            -.5f    * size.x, -.5f   * size.y, -.5f  * size.z,        // 4 back bot left
         };
 
-        GLuint triangles[] = {
+        std::vector<GLuint> triangles = {
             0, 1, 2,
             0, 1, 3,
             0, 3, 4,
@@ -70,12 +71,12 @@ namespace Rendering::Procedural
             1, 4, 3
         };
 
-        return Rendering::Mesh(vertices, sizeof(vertices), triangles, sizeof(triangles));
+        return MeshDefinition{vertices, triangles};
     }
 
     // ref: https://danielsieger.com/blog/2021/03/27/generating-spheres.html
     // TODO: this just doesnt work
-    Rendering::Mesh PrimitiveSphere(const unsigned int segments, const unsigned int rings, const float radius)
+    MeshDefinition PrimitiveSphere(const unsigned int segments, const unsigned int rings, const float radius)
     {
         printf("Generating Primitive Sphere [%i, %i, %f]\n", segments, rings, radius);
 
@@ -115,8 +116,8 @@ namespace Rendering::Procedural
         }
 
         // Triangles for the bottom cap
-        int numVertices = vertices.size() / 3;
-        int base = numVertices - segments;
+        int numVertices = static_cast<int>(vertices.size() / 3);
+        int base = numVertices - 1 - segments;
         for (int i = 0; i < segments; ++i) {
             triangles.push_back(numVertices - 1); // Bottom vertex index
             triangles.push_back(base + (i + 1) % segments);
@@ -125,8 +126,8 @@ namespace Rendering::Procedural
 
         // add quads per stack / slice
         for (int j = 0; j < rings - 2; ++j) {
-            int base0 = j * segments;
-            int base1 = (j + 1) * segments;
+            int base0 = 1 + j * segments;
+            int base1 = 1 + (j + 1) * segments;
             for (int i = 0; i < segments; ++i) {
                 int v0 = base0 + i;
                 int v1 = base0 + (i + 1) % segments;
@@ -145,6 +146,6 @@ namespace Rendering::Procedural
             }
         }
 
-        return Rendering::Mesh(vertices.data(), vertices.size() * sizeof(GLfloat), triangles.data(), triangles.size() * sizeof(GLuint));
+        return MeshDefinition{vertices, triangles};
     }
 }

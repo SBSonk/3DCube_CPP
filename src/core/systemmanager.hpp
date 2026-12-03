@@ -2,7 +2,7 @@
 
 #include "defs.h"
 #include <memory>
-#include <map>
+#include <unordered_map>
 #include <cassert>
 #include <set>
 
@@ -18,7 +18,7 @@ class SystemManager
         template <typename T>
         std::shared_ptr<T> RegisterSystem()
         {
-            const char* typeName = typeid(T).name;
+            const char* typeName = typeid(T).name();
 
             assert(systems.find(typeName) == systems.end() && "[ERROR] Registering system more than once.");
 

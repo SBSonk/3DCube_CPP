@@ -17,7 +17,7 @@ class ECS
 
 
         // Entity methods
-        Entity CreateEntity()
+        Entity CreateEmptyEntity()
         {
             return entityHandler->CreateEmptyEntity();
         }

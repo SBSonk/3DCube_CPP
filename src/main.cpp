@@ -3,7 +3,6 @@
 #include <SDL.h>
 
 #include "rendering/loadshader.h"
-#include "rendering/mesh.h"
 #include "rendering/procmesh.h"
 
 #include "core/defs.h"
@@ -13,33 +12,56 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
+#include <functional>
+#include <string>
 
-const int WINDOW_WIDTH = 1280;
-const int WINDOW_HEIGHT = 720;
+#pragma region ECS System Includes
 
-const float FOV_VERTICAL = glm::radians(60.f);
-const float ASPECT_RATIO = float(WINDOW_WIDTH) / float(WINDOW_HEIGHT);
-const float NEAR_CLIP_PLANE = 0.1f;
-const float FAR_CLIP_PLANE = 100.f;
+#include "rendering/renderersystem.h"
 
-const double PHYSICS_TIME_STEP = 0.02;
+#pragma endregion
 
-double runtime;
-double physicsRuntime;
+const double FIXED_TIME_STEP = 0.02;
 
-std::vector<Rendering::Mesh> activeMeshes;
-std::vector<glm::vec3> positions;
-v3 cameraPosition = v3(0.f, 0.f, -10.f);
+EngineCtx eCTX;
+RenderCtx rCTX;
 
 bool gameFinished = false;
 
 ECS ecs;
 
-void Update(float dt);
-void FixedUpdate(float fdt);
-void LateUpdate(float dt);
-void Render(GLuint programID, SDL_Window *window);
+void Update(const EngineCtx *ctx)
+{
+    // close game
+    if (IsButtonPressed(InputButton::KEY_ESCAPE)) gameFinished = true;
+
+    // basic movement
+
+    v3 moveDistance = V3_ZERO;
+    int xIn = (IsButtonHeld(InputButton::KEY_A) ? -1.f : 0.f) + (IsButtonHeld(InputButton::KEY_D) ? 1.f : 0.f);
+    int yIn = (IsButtonHeld(InputButton::KEY_S) ? -1.f : 0.f) + (IsButtonHeld(InputButton::KEY_W) ? 1.f : 0.f);
+
+    v2 inputVector = v2(-xIn, yIn);
+
+    if (glm::abs(xIn) > 0.1f || glm::abs(yIn) > 0.1f)
+        inputVector = glm::normalize(inputVector);
+
+    moveDistance += v3(inputVector.x, 0.f, inputVector.y) * 4.f;
+
+    rCTX.cameraPosition += moveDistance * ctx->dt;
+
+    //printf("Position: [%f, %f, %f]\n", cameraPosition.x, cameraPosition.y, cameraPosition.z);
+}
+
+void FixedUpdate(const EngineCtx *ctx)
+{
+    
+}
+
+void LateUpdate(const EngineCtx *ctx)
+{
+
+}
 
 int main(int argc, char* argv[])
 {
@@ -47,7 +69,7 @@ int main(int argc, char* argv[])
 
     if (SDL_Init(SDL_INIT_VIDEO) < 0)
     {
-        std::cout << "SDL Failed Initiatilization, " << SDL_GetError();
+        std::cout << "[ERROR] SDL Failed Initiatilization, " << SDL_GetError();
         return -1;
     } 
 
@@ -68,22 +90,18 @@ int main(int argc, char* argv[])
 
     printf("SDL Successfully Initialized.\n");
 
-    // init mesh
-    activeMeshes = {
-        Rendering::Procedural::PrimitiveBox(glm::vec3(1.f)),
-        Rendering::Procedural::PrimitivePyramid(v3(1.f, 2.f, 1.f)),
-        Rendering::Procedural::PrimitiveSphere(8, 5, .5f)
-    };
+    // updated render context
+    rCTX.glContext = &context;
+    rCTX.window = window;
 
-    positions = {
-        glm::vec3(0.f, 0.f, -3.f),
-        glm::vec3(3.f, 0.f, -2.f),
-        glm::vec3(-7.f, 0.f, -1.f),
-    };
+    rCTX.cameraPosition = v3(0.f, 0.f, -10.f);
 
     // load mat
     GLuint programID = Rendering::LoadShaders("src/rendering/shaders/vertex.glsl", "src/rendering/shaders/frag.glsl");
-    if (programID == 1) return 0;
+    if (programID == 0) return -1;
+
+    // register material
+    rCTX.loadedProgramIDs.insert({"BASE", programID});
 
     glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -93,42 +111,68 @@ int main(int argc, char* argv[])
     // init ecs components / systems
     ecs.Initialize();
     ecs.RegisterComponent<CO::Transform>();
+    ecs.RegisterComponent<CO::Mesh>();
+
+    auto renderer = ecs.RegisterSystem<RendererSystem>();
 
     // register system
+    Signature signature;
+    signature.set(ecs.GetComponentType<CO::Transform>());
+    signature.set(ecs.GetComponentType<CO::Mesh>());
+    ecs.SetSystemSignature<RendererSystem>(signature);
 
-    // register system signatures
+    // sample 3 meshes
+    Entity a = ecs.CreateEmptyEntity();
+    Entity b = ecs.CreateEmptyEntity();
+    Entity c = ecs.CreateEmptyEntity();
+
+    ecs.AddComponent(a, CO::Transform{V3_ZERO, Q_IDENTITY, V3_ONE});
+    ecs.AddComponent(b, CO::Transform{v3(3.f, 0.f, -2.f), Q_IDENTITY, V3_ONE});
+    ecs.AddComponent(c, CO::Transform{v3(-7.f, 0.f, -1.f), Q_IDENTITY, V3_ONE});
+
+    CO::Mesh mesh = {};
+    CO::Mesh mesh2 = {};
+    CO::Mesh mesh3 = {};
+    mesh.active = true;
+    renderer->RegisterMeshDefinitionToMesh(mesh, Rendering::Procedural::PrimitiveBox(V3_ONE));
+    renderer->RegisterMeshDefinitionToMesh(mesh2, Rendering::Procedural::PrimitivePyramid(V3_ONE));
+    renderer->RegisterMeshDefinitionToMesh(mesh3, Rendering::Procedural::PrimitiveSphere(16, 8, 1.f));
+    ecs.AddComponent(a, mesh);
+    ecs.AddComponent(b, mesh2);
+    ecs.AddComponent(c, mesh3);
 
     InitializeInputSystem();
 
     double currentTime = SDL_GetTicks64() / 1000.0;
     double frameAccumulator = 0.0;
 
-    runtime = 0.0;
-    physicsRuntime = 0.0;
+    eCTX.runtime = 0.0;
+    eCTX.physicsRuntime = 0.0;
+    eCTX.fixed_dt = FIXED_TIME_STEP;
 
     while(!gameFinished)
     {
         // Get delta and handle fixed dt
         double newCurrentTime = SDL_GetTicks64() / 1000.f;
-        double frameTime = newCurrentTime - currentTime;
+        eCTX.dt = newCurrentTime - currentTime;
         currentTime = newCurrentTime;
 
-        frameAccumulator += frameTime;
+        frameAccumulator += eCTX.dt;
 
-        Update(frameTime);
+        Update(&eCTX);
 
-        runtime += frameTime;
+        eCTX.runtime += eCTX.dt;
 
         // accumulate time between frame and run x amount of physics updates until all accumulated time is out before moving on
-        while (frameAccumulator >= PHYSICS_TIME_STEP)
+        while (frameAccumulator >= FIXED_TIME_STEP)
         {
-            FixedUpdate(PHYSICS_TIME_STEP);
+            FixedUpdate(&eCTX);
 
-            physicsRuntime += PHYSICS_TIME_STEP;
-            frameAccumulator -= PHYSICS_TIME_STEP;
+            eCTX.physicsRuntime += FIXED_TIME_STEP;
+            frameAccumulator -= FIXED_TIME_STEP;
         }
 
-        LateUpdate(frameTime);
+        LateUpdate(&eCTX);
 
         HandleInputLifetime();
 
@@ -146,88 +190,11 @@ int main(int argc, char* argv[])
             }
         }
 
-        Render(programID, window);
+        renderer->Render(&eCTX, &rCTX);
     }
 
     SDL_DestroyWindow(window);
     SDL_Quit();
 
     return 0;
-}
-
-void Update(float dt)
-{
-    // close game
-    if (IsButtonPressed(InputButton::KEY_ESCAPE)) gameFinished = true;
-
-    // basic movement
-
-    v3 moveDistance = V3_ZERO;
-    int xIn = (IsButtonHeld(InputButton::KEY_A) ? -1.f : 0.f) + (IsButtonHeld(InputButton::KEY_D) ? 1.f : 0.f);
-    int yIn = (IsButtonHeld(InputButton::KEY_S) ? -1.f : 0.f) + (IsButtonHeld(InputButton::KEY_W) ? 1.f : 0.f);
-
-    v2 inputVector = v2(-xIn, yIn);
-
-    if (glm::abs(xIn) > 0.1f || glm::abs(yIn) > 0.1f)
-        inputVector = glm::normalize(inputVector);
-
-    moveDistance += v3(inputVector.x, 0.f, inputVector.y) * 4.f;
-
-    cameraPosition += moveDistance * dt;
-
-    //printf("Position: [%f, %f, %f]\n", cameraPosition.x, cameraPosition.y, cameraPosition.z);
-}
-
-void FixedUpdate(float fdt)
-{
-    
-}
-
-void LateUpdate(float dt)
-{
-
-}
-
-void Render(GLuint programID, SDL_Window *window)
-{
-    // clear frame buff
-    glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
-
-    // prepare for next frame
-    glUseProgram(programID); // use mat
-
-    // camera matrix
-    glm::mat4 projectionMatrix = glm::perspective(FOV_VERTICAL, ASPECT_RATIO, NEAR_CLIP_PLANE, FAR_CLIP_PLANE);
-
-    // transform matrix
-    glm::mat4 viewMatrix = glm::mat4(1.f);
-    viewMatrix = glm::translate(viewMatrix, cameraPosition);
-
-    int viewLoc = glGetUniformLocation(programID, "view");
-    glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(viewMatrix));
-
-    // pass matrices that are the same for all
-    int projectionLoc = glGetUniformLocation(programID, "projection");
-    glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projectionMatrix));
-
-    // loop through all meshes and push matrices into shader
-    for (int i = 0; i < activeMeshes.size(); i++)
-    {
-        // model matrix
-        mat4 rotation = mat4(1.0f);
-        rotation = glm::rotate(rotation, glm::radians(50.f) * float(physicsRuntime) * ((i + 1) / 2.f), v3(0.5f, 1.f, 0.f));
-
-        mat4 translation = mat4(1.0f);
-        translation = glm::translate(translation, positions[i]);
-
-        mat4 modelMatrix = translation * rotation;
-
-        // apply trs to vertex shader
-        int modelLoc = glGetUniformLocation(programID, "model");
-        glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(modelMatrix));
-
-        activeMeshes[i].draw();
-    }
-
-    SDL_GL_SwapWindow(window);
 }

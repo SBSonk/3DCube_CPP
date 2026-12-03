@@ -12,7 +12,7 @@ EntityHandler::EntityHandler()
 
 Entity EntityHandler::CreateEmptyEntity()
 {
-    assert(activeEntityCount < MAX_ENTITIES && "[ERROR] Max entities reached.");
+    assert(activeEntityCount >= MAX_ENTITIES && "[ERROR] Max entities reached.");
 
     Entity id = availableEntities.front();
     availableEntities.pop();
