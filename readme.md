@@ -4,6 +4,7 @@
 ### Dependencies:
 - SDL2 / OpenGL / GLAD Loader | Rendering
 - GLM
+- nlohmann/json | Json asset parsing
 
 ### Examples:
 - TBA
