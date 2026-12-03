@@ -12,14 +12,14 @@
 
 1. **Clone the Repository:**
    ```sh
-   git clone https://github.com/yourusername/3DCube_CPP.git
+   git clone https://github.com/SBSonk/3DCube_CPP.git
    cd 3DCube_CPP
    ```
 
 2. **Install Dependencies**
 Ensure you have the necessary tools needed to build the project:
-- CMake
-- MSVC Build Tools 
+   - CMake
+   - MSVC Build Tools 
 
 3. **Run CMake**
     ```cmake -S . -B build```
@@ -30,7 +30,7 @@ Ensure you have the necessary tools needed to build the project:
 5. **Run the executable**
     ```
     cd ./build/Debug
-    spinning-shapes.exe
+    ./spinning-shapes.exe
     ```
 
 ### References:
