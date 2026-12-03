@@ -50,7 +50,7 @@ Note: Material indexes are currently stored as `std::string` types but should be
     "name": "BASE",
     "vertex_path": "src/rendering/shaders/vertex.glsl",
     "fragment_path": "src/rendering/shaders/frag.glsl"
-}```
+}
 
 ### References:
 - [Make spinning 3D shapes in SDL2 and OpenGL | Hadi](https://hadicya.dev/part-1-make-spinning-3d-shapes-in-sdl2-and-opengl)
