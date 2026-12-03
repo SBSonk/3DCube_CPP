@@ -18,8 +18,8 @@
 
 2. **Install Dependencies**
 Ensure you have the necessary tools needed to build the project:
-- CMake
-- MSVC Build Tools 
+   - CMake
+   - MSVC Build Tools 
 
 3. **Run CMake**
     ```cmake -S . -B build```
@@ -30,7 +30,7 @@ Ensure you have the necessary tools needed to build the project:
 5. **Run the executable**
     ```
     cd ./build/Debug
-    spinning-shapes.exe
+    ./spinning-shapes.exe
     ```
 
 ### References:
