@@ -33,6 +33,25 @@ Ensure you have the necessary tools needed to build the project:
     ./spinning-shapes.exe
     ```
 
+### Materials & Shaders
+
+Materials are defined as `.json` files stored in `assets/materials/` and are automatically discovered, parsed, and compiled at startup via `RendererSystem::CompileShaders()`.
+
+Each material JSON file requires three string fields:
+- `name` — Unique identifier used to look up the compiled shader program at runtime (e.g., `"BASE"`).
+- `vertex_path` — Path to the vertex shader GLSL file.
+- `fragment_path` — Path to the fragment shader GLSL file.
+
+Note: Material indexes are currently stored as `std::string` types but should be transitions into hashed ints later on.
+
+**Example (`assets/materials/base.json`):**
+```json
+{
+    "name": "BASE",
+    "vertex_path": "src/rendering/shaders/vertex.glsl",
+    "fragment_path": "src/rendering/shaders/frag.glsl"
+}```
+
 ### References:
 - [Make spinning 3D shapes in SDL2 and OpenGL | Hadi](https://hadicya.dev/part-1-make-spinning-3d-shapes-in-sdl2-and-opengl)
 - [A Simple Entity Component System (ECS) [C++] | Austin Morlan](https://austinmorlan.com/posts/entity_component_system/);
