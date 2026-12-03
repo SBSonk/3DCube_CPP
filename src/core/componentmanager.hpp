@@ -1,7 +1,7 @@
 #pragma once
 
 #include "defs.h"
-#include "componentarray.h"
+#include "componentarray.hpp"
 #include <map>
 #include <memory>
 

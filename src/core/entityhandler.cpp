@@ -1,4 +1,4 @@
-#include "ecs.h"
+#include "entityhandler.h"
 #include <cassert>
 
 // Initialize entity queue

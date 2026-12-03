@@ -3,6 +3,8 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 
+#include <bitset>
+
 using v2 = glm::vec2;
 using v3 = glm::vec3;
 using mat4 = glm::mat4;
@@ -10,11 +12,12 @@ using mat4 = glm::mat4;
 using quat = glm::quat;
 
 // ECS
-using Entity = std::uint32_t;
-using ComponentType = std::uint8_t;
-
 #define MAX_ENTITIES 1000
 #define MAX_COMPONENTS 32
+
+using Entity = std::uint32_t;
+using ComponentType = std::uint8_t;
+using Signature = std::bitset<MAX_COMPONENTS>;
 
 // Vector Helpers
 inline const v3 V3_ZERO = v3(0.f);
