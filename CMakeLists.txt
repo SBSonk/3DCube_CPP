@@ -16,6 +16,11 @@ add_executable(spinning-shapes
     
     src/core/defs.h
 
+    src/core/componentarray.h
+    src/core/components.h
+    src/core/ecs.h
+    src/core/ecs.cpp
+
     src/core/input.h
     src/core/input.cpp
 

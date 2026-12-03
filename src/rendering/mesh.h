@@ -2,7 +2,7 @@
 
 #include <glad/glad.h>
 
-namespace Rendering
+namespace Rendering // TODO: convert to ecs
 {
     class Mesh
     {
