@@ -8,6 +8,8 @@
 
 #include "core/defs.h"
 #include "core/input.h"
+#include "core/ecs.hpp"
+#include "core/components.h"
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -31,6 +33,8 @@ std::vector<glm::vec3> positions;
 v3 cameraPosition = v3(0.f, 0.f, -10.f);
 
 bool gameFinished = false;
+
+ECS ecs;
 
 void Update(float dt);
 void FixedUpdate(float fdt);
@@ -85,6 +89,15 @@ int main(int argc, char* argv[])
     glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
 
     // register core systems
+
+    // init ecs components / systems
+    ecs.Initialize();
+    ecs.RegisterComponent<CO::Transform>();
+
+    // register system
+
+    // register system signatures
+
     InitializeInputSystem();
 
     double currentTime = SDL_GetTicks64() / 1000.0;

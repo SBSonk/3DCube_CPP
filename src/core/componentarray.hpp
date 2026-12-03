@@ -31,7 +31,7 @@ class ComponentArray : public IComponentArray
 
         void RemoveData(Entity entity)
         {
-            assert(mEntityToIndexMap.find(entity) != mEntityToIndexMap.end() && "[ERROR] Removing non-existent component.");
+            assert(entityToIndexMap.find(entity) != entityToIndexMap.end() && "[ERROR] Removing non-existent component.");
 
             // move element to end of component array to maintain density
             size_t removedEntityIndex = entityToIndexMap[entity];
@@ -51,7 +51,7 @@ class ComponentArray : public IComponentArray
 
         T &GetData(Entity entity)
         {
-            assert(mEntityToIndexMap.find(entity) != mEntityToIndexMap.end() && "[ERROR] Removing non-existent component.");
+            assert(entityToIndexMap.find(entity) != entityToIndexMap.end() && "[ERROR] Removing non-existent component.");
 
             return componentArray[entityToIndexMap[entity]];
         }

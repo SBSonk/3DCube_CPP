@@ -11,12 +11,12 @@ class ComponentManager
         template <typename T>
         void RegisterComponent()
         {
-            const char* typename = typeid(T).name;
+            const char* typeName = typeid(T).name();
 
-            assert(componentTypes.find(typename) == componentTypes.end() && "[ERROR] Registering component type more than once.");
+            assert(componentTypes.find(typeName) == componentTypes.end() && "[ERROR] Registering component type more than once.");
 
-            componentTypes.insert({typename, nextComponentType});
-            componentArrays.insert({typename, std::make_shared<ComponentArray<T>>()});
+            componentTypes.insert({typeName, nextComponentType});
+            componentArrays.insert({typeName, std::make_shared<ComponentArray<T>>()});
 
             nextComponentType++; // iterate for next time we register a component
         }
@@ -24,11 +24,11 @@ class ComponentManager
         template <typename T>
         ComponentType GetComponentType()
         {
-            const char* typename = typeid(T).name;
+            const char* typeName = typeid(T).name();
 
-            assert(componentTypes.find(typename) == componentTypes.end() && "[ERROR] Component not registered before use.");
+            assert(componentTypes.find(typeName) == componentTypes.end() && "[ERROR] Component not registered before use.");
 
-            return componentTypes[typename];
+            return componentTypes[typeName];
         }
 
         template <typename T>
@@ -68,11 +68,11 @@ class ComponentManager
         template <typename T>
         std::shared_ptr<ComponentArray<T>> GetComponentArray()
         {
-            const char* typename = typeid(T).name;
+            const char* typeName = typeid(T).name();
 
-            assert(componentTypes.find(typename) != componentTypes.end() && "[ERROR] Component not registered before use.");
+            assert(componentTypes.find(typeName) != componentTypes.end() && "[ERROR] Component not registered before use.");
 
-            return std::static_pointer_cast<ComponentArray<T>>(componentArray[typename]);
+            return std::static_pointer_cast<ComponentArray<T>>(componentArray[typeName]);
         }
 
 };

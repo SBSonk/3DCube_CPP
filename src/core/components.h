@@ -9,5 +9,5 @@ namespace CO
         v3 position;
         quat rotation;
         v3 scale;
-    }
+    };
 }

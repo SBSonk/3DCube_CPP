@@ -22,6 +22,7 @@ add_executable(spinning-shapes
     src/core/componentarray.hpp
     src/core/components.h
     src/core/entityhandler.h
+    src/core/entityhandler.cpp
 
     src/core/input.h
     src/core/input.cpp

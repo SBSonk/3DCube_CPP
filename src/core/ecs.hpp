@@ -7,19 +7,19 @@
 class ECS
 {
     public:
-        void Init()
+        void Initialize()
         {
             // Create pointers to each manager
             componentManager = std::make_unique<ComponentManager>();
             entityHandler = std::make_unique<EntityHandler>();
             systemManager = std::make_unique<SystemManager>();
-        }
+        } 
 
 
         // Entity methods
         Entity CreateEntity()
         {
-            return entityHandler->CreateEntity();
+            return entityHandler->CreateEmptyEntity();
         }
 
         void DestroyEntity(Entity entity)
