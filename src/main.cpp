@@ -17,11 +17,9 @@
 
 #pragma region ECS System Includes
 
-#include "rendering/renderersystem.h"
+#include "systems/renderersystem.h"
 
 #pragma endregion
-
-const double FIXED_TIME_STEP = 0.02;
 
 EngineCtx eCTX;
 RenderCtx rCTX;
@@ -73,12 +71,14 @@ int main(int argc, char* argv[])
         return -1;
     } 
 
-    // initialize opengl rendere
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+    // initialize opengl renderer
+    {
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+        SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+        SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+    }
 
     window = SDL_CreateWindow("spinning-cubes", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_SHOWN | SDL_WINDOW_OPENGL);
 
@@ -90,18 +90,11 @@ int main(int argc, char* argv[])
 
     printf("SDL Successfully Initialized.\n");
 
-    // updated render context
+    // update render context
     rCTX.glContext = &context;
     rCTX.window = window;
 
     rCTX.cameraPosition = v3(0.f, 0.f, -10.f);
-
-    // load mat
-    GLuint programID = Rendering::LoadShaders("src/rendering/shaders/vertex.glsl", "src/rendering/shaders/frag.glsl");
-    if (programID == 0) return -1;
-
-    // register material
-    rCTX.loadedProgramIDs.insert({"BASE", programID});
 
     glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -114,6 +107,11 @@ int main(int argc, char* argv[])
     ecs.RegisterComponent<CO::Mesh>();
 
     auto renderer = ecs.RegisterSystem<RendererSystem>();
+    if (!renderer->CompileShaders(&rCTX))
+    {
+        printf("[ERROR] Shader compilation failed.");
+        return 1;
+    }
 
     // register system
     Signature signature;

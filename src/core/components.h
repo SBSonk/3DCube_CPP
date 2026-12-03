@@ -16,5 +16,7 @@ namespace CO
     {
         bool active;
         GLuint vertex_array_id, vertex_buffer, element_buffer, vertex_size;
+        
+        std::string programID;
     };
 }

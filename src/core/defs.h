@@ -36,6 +36,8 @@ inline const v2 V2_RIGHT = v2(1.f, 0.f);
 
 inline const quat Q_IDENTITY = quat(0.f, 0.f, 0.f, 1.f);
 
+const double FIXED_TIME_STEP = 0.02;
+
 struct EngineCtx
 {
     double runtime;

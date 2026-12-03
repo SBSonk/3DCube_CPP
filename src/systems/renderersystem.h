@@ -6,6 +6,8 @@
 #include "../core/systemmanager.hpp"
 #include <vector>
 
+#define MATERIALS_PATH "assets/materials/"
+
 const int WINDOW_WIDTH = 1280;
 const int WINDOW_HEIGHT = 720;
 
@@ -30,6 +32,7 @@ namespace Rendering
 class RendererSystem : public System
 {
     public:
+        bool CompileShaders(RenderCtx *rCtx);
         void Render(const EngineCtx *eCtx, const RenderCtx *rCtx);
 
         static void RegisterMeshDefinitionToMesh(CO::Mesh &mesh, const Rendering::MeshDefinition meshDefinition);

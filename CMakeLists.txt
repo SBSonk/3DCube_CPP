@@ -35,12 +35,13 @@ add_executable(spinning-shapes
     src/rendering/procmesh.h
     src/rendering/procmesh.cpp
 
-    src/rendering/renderersystem.h
-    src/rendering/renderersystem.cpp
+    src/systems/renderersystem.h
+    src/systems/renderersystem.cpp
 )
 
 target_include_directories(spinning-shapes PRIVATE
     vendored/glad/include
+    vendored/json/include
 )
 
 # link exec to libraries

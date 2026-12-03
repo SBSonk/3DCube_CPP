@@ -1,10 +1,17 @@
 #include "renderersystem.h"
+
+#include "../rendering/loadshader.h"
 #include "../core/defs.h"
 #include "../core/components.h"
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/glm.hpp>
-#include <string>
+
+#include <fstream>
+#include <nlohmann/json.hpp>
+#include <filesystem>
+using nlohmann::json;
+
 
 extern ECS ecs;
 
@@ -84,4 +91,74 @@ void RendererSystem::Render(const EngineCtx *eCtx, const RenderCtx *rCtx)
     }
 
     SDL_GL_SwapWindow(rCtx->window);
+}
+
+bool RendererSystem::CompileShaders(RenderCtx *rCtx)
+{
+    for (const auto &entry : std::filesystem::directory_iterator(MATERIALS_PATH))
+    {
+        auto path = entry.path();
+
+        if (path.extension() != ".json") continue;
+
+        json js;
+
+        try 
+        {
+            std::fstream file(path.c_str());
+            if (!file.is_open())
+            {
+                printf("[ERROR] Couldn't read material file [%s]\n", path.string().c_str());
+                return false;
+            }
+
+            js = json::parse(file);
+        } 
+        catch (const json::parse_error &e)
+        {
+            printf("[ERROR] Failed json parse [%s]\n%s", path.string().c_str(), e.what());
+            return false;
+        }
+        catch (const std::exception &e)
+        {
+            printf("[ERROR] Failed material read [%s]\n%s", path.string().c_str(), e.what());
+            return false;
+        }
+        
+        // check if json is valid
+        if (!js["name"].is_string()) 
+        {
+            printf("[ERROR] Material name has to be a string! [%s]\n", path.string().c_str());
+            return false;
+        }
+
+        if (!js["vertex_path"].is_string())
+        {
+            printf("[ERROR] Material vertex path has to be a string! [%s]\n", path.string().c_str());
+            return false;
+        }
+
+        if (!js["fragment_path"].is_string())
+        {
+            printf("[ERROR] Material fragment path has to be a string! [%s]\n", path.string().c_str());
+            return false;
+        }
+
+        // try loading material
+        std::string vertPath = js["vertex_path"].get<std::string>();
+        std::string fragPath = js["fragment_path"].get<std::string>();
+
+        GLuint programID = Rendering::LoadShaders(vertPath.c_str(), fragPath.c_str());
+        if (programID == 0) 
+        {
+            printf("[ERROR] Failed shader compile frag:[%s] vert:[%s]", fragPath.c_str(), vertPath.c_str());
+            return false;
+        }
+
+        // register material
+        std::string materialName = js["name"].get<std::string>();
+        rCtx->loadedProgramIDs.insert({materialName, programID});
+    }
+
+    return true;
 }

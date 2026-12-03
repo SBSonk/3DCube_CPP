@@ -1,0 +1,5 @@
+{
+    "name": "BASE",
+    "vertex_path": "src/rendering/shaders/vertex.glsl",
+    "fragment_path": "src/rendering/shaders/frag.glsl"
+}
