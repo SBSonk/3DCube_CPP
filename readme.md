@@ -12,7 +12,7 @@
 
 1. **Clone the Repository:**
    ```sh
-   git clone https://github.com/yourusername/3DCube_CPP.git
+   git clone https://github.com/SBSonk/3DCube_CPP.git
    cd 3DCube_CPP
    ```
 
