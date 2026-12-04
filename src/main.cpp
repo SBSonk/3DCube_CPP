@@ -98,7 +98,7 @@ int main(int argc, char* argv[])
 
     rCTX.cameraPosition = v3(0.f, 0.f, -10.f);
 
-    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
 
     // register core systems
@@ -135,11 +135,15 @@ int main(int argc, char* argv[])
 
     ecs.AddComponent(a, CO::Transform{V3_ZERO, Q_IDENTITY, V3_ONE});
     ecs.AddComponent(b, CO::Transform{v3(0.f, 2.f, 0.f), Q_IDENTITY, V3_ONE});
-    ecs.AddComponent(c, CO::Transform{v3(0.f, 4.f, 0.f), Q_IDENTITY, V3_ONE});
+    ecs.AddComponent(c, CO::Transform{v3(0.f, 20.f, 0.f), Q_IDENTITY, V3_ONE});
 
     InitializeColliderToEntity(a, V3_ZERO, V3_ONE);
-    InitializeColliderToEntity(b, V3_ZERO, V3_ONE);
-    InitializeColliderToEntity(c, V3_ZERO, V3_ONE);
+    InitializeColliderToEntity(b, V3_ZERO, .5f);
+    InitializeColliderToEntity(c, V3_ZERO, .5f);
+
+    CO::PhysicsBody kine = CO::PhysicsBody();
+    kine.isKinematic = true;
+    ecs.AddComponent(a, kine);
     ecs.AddComponent(b, CO::PhysicsBody());
     ecs.AddComponent(c, CO::PhysicsBody());
 

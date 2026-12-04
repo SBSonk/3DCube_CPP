@@ -13,15 +13,6 @@ class CollisionHandlerSystem : public System
         void FixedUpdate(const EngineCtx *eCtx);
 
         void Initialize() override;
-
-        template <std::size_t N>
-        inline int OverlapBoxNonAlloc(std::array<Entity, N> &results, v3 position, v3 extents)
-        {
-            for (auto &e : entities)
-            {
-                
-            }
-        }
 };
 
 inline constexpr bool CanCollide(CollisionLayer a, CollisionLayer b)

@@ -59,6 +59,7 @@ namespace CO
 
     struct PhysicsBody
     {
+        bool isKinematic;
         v3 velocity;
     };
 }

@@ -47,6 +47,7 @@ add_executable(spinning-shapes
     
     # helpers
     src/helper/ease.h
+    src/helper/overlap.hpp
     src/helper/aabb.h
 )
 
