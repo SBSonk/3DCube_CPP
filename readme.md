@@ -1,3 +1,11 @@
+## FINALS SUBMISSION 
+## https://github.com/SBSonk/AppMathFinalsBackup
+
+Post from above ^ pertaining to this repo.
+> Originally wanted to do a basic bare c++ game engine implementation for this but ended up running short on time. The repo for that is:
+
+>ECS, Material loading, opengl rendering, input handling, shader compiling, rudimentary physics, matrix transformations were already implemented here but had to suddenly transfer to this repository as I figured I wasn't gonna have enough time implementing the rest of the gameplay as I had spent the past week setting up the boilerplate for the project and tackling another topic I haven't previously handled which was text rendering using a texture atlas.
+
 ## 3DCUBE
 - Basic platformer movement implementation heavily inspired by Super Mario 64 in C++.
 
