@@ -28,6 +28,11 @@ void PhysicsSystem::FixedUpdate(const EngineCtx *eCtx)
             body.velocity += V3_UP * GRAVITY * eCtx->fixed_dt;
         }
 
+        if (ecs.HasComponent<CO::Collider>(entity))
+        {
+            printf("do physics");
+        }
+
         // displace
         transform.position += body.velocity * eCtx->fixed_dt;
     }

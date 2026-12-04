@@ -3,6 +3,8 @@
 #include "../core/defs.h"
 #include "../core/systemmanager.hpp"
 #include "../core/components.h"
+#include <array>
+#include <cstddef>
 
 // port of my unity collision handler
 class CollisionHandlerSystem : public System
@@ -11,6 +13,15 @@ class CollisionHandlerSystem : public System
         void FixedUpdate(const EngineCtx *eCtx);
 
         void Initialize() override;
+
+        template <std::size_t N>
+        inline int OverlapBoxNonAlloc(std::array<Entity, N> &results, v3 position, v3 extents)
+        {
+            for (auto &e : entities)
+            {
+                
+            }
+        }
 };
 
 inline constexpr bool CanCollide(CollisionLayer a, CollisionLayer b)

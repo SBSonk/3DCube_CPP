@@ -56,6 +56,11 @@ class ComponentArray : public IComponentArray
             return componentArray[entityToIndexMap[entity]];
         }
 
+        bool HasData(Entity entity) 
+        {
+            return entityToIndexMap.find(entity) != entityToIndexMap.end();
+        }
+
         void EntityDestroyed(Entity entity) override
         {
             if (entityToIndexMap.find(entity) != entityToIndexMap.end()) RemoveData(entity);

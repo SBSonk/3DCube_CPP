@@ -35,12 +35,11 @@ void Update(const EngineCtx *ctx)
     if (IsButtonPressed(InputButton::KEY_ESCAPE)) gameFinished = true;
 
     // basic movement
-
     v3 moveDistance = V3_ZERO;
     int xIn = (IsButtonHeld(InputButton::KEY_A) ? -1.f : 0.f) + (IsButtonHeld(InputButton::KEY_D) ? 1.f : 0.f);
     int yIn = (IsButtonHeld(InputButton::KEY_S) ? -1.f : 0.f) + (IsButtonHeld(InputButton::KEY_W) ? 1.f : 0.f);
 
-    int hIn = (IsButtonHeld(InputButton::KEY_Q) ? -1.f : 0.f) + (IsButtonHeld(InputButton::KEY_E) ? 1.f : 0.f);
+    int hIn = (IsButtonHeld(InputButton::KEY_E) ? -1.f : 0.f) + (IsButtonHeld(InputButton::KEY_Q) ? 1.f : 0.f);
 
     v2 inputVector = v2(-xIn, yIn);
 

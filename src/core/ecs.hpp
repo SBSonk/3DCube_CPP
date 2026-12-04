@@ -15,7 +15,6 @@ class ECS
             systemManager = std::make_unique<SystemManager>();
         } 
 
-
         // Entity methods
         Entity CreateEmptyEntity()
         {
@@ -67,6 +66,12 @@ class ECS
         T& GetComponent(Entity entity)
         {
             return componentManager->GetComponent<T>(entity);
+        }
+
+        template<typename T>
+        bool HasComponent(Entity entity)
+        {
+            return componentManager->HasComponent<T>(entity);
         }
 
         template<typename T>
