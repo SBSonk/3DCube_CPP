@@ -38,6 +38,8 @@ inline const quat Q_IDENTITY = quat(0.f, 0.f, 0.f, 1.f);
 
 const double FIXED_TIME_STEP = 0.02;
 
+struct ECS; // forward dec
+
 struct EngineCtx
 {
     double runtime;
@@ -45,6 +47,8 @@ struct EngineCtx
 
     float dt;
     float fixed_dt;
+
+    ECS *ecs;
 };
 
 struct RenderCtx

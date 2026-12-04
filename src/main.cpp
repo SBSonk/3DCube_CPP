@@ -2,7 +2,6 @@
 #include <glad/glad.h>
 #include <SDL.h>
 
-#include "rendering/loadshader.h"
 #include "rendering/procmesh.h"
 
 #include "core/defs.h"
@@ -18,6 +17,8 @@
 #pragma region ECS System Includes
 
 #include "systems/renderersystem.h"
+#include "systems/collisionsystem.h"
+#include "systems/physicssystem.h"
 
 #pragma endregion
 
@@ -39,12 +40,14 @@ void Update(const EngineCtx *ctx)
     int xIn = (IsButtonHeld(InputButton::KEY_A) ? -1.f : 0.f) + (IsButtonHeld(InputButton::KEY_D) ? 1.f : 0.f);
     int yIn = (IsButtonHeld(InputButton::KEY_S) ? -1.f : 0.f) + (IsButtonHeld(InputButton::KEY_W) ? 1.f : 0.f);
 
+    int hIn = (IsButtonHeld(InputButton::KEY_Q) ? -1.f : 0.f) + (IsButtonHeld(InputButton::KEY_E) ? 1.f : 0.f);
+
     v2 inputVector = v2(-xIn, yIn);
 
     if (glm::abs(xIn) > 0.1f || glm::abs(yIn) > 0.1f)
         inputVector = glm::normalize(inputVector);
 
-    moveDistance += v3(inputVector.x, 0.f, inputVector.y) * 4.f;
+    moveDistance += v3(inputVector.x, hIn, inputVector.y) * 4.f;
 
     rCTX.cameraPosition += moveDistance * ctx->dt;
 
@@ -103,21 +106,28 @@ int main(int argc, char* argv[])
 
     // init ecs components / systems
     ecs.Initialize();
+    eCTX.ecs = &ecs;
+
     ecs.RegisterComponent<CO::Transform>();
     ecs.RegisterComponent<CO::Mesh>();
+    ecs.RegisterComponent<CO::Collider>();
+    ecs.RegisterComponent<CO::Camera>();
+    ecs.RegisterComponent<CO::PhysicsBody>();
 
+    // register system
     auto renderer = ecs.RegisterSystem<RendererSystem>();
     if (!renderer->CompileShaders(&rCTX))
     {
         printf("[ERROR] Shader compilation failed.");
         return 1;
     }
+    renderer->Initialize();
 
-    // register system
-    Signature signature;
-    signature.set(ecs.GetComponentType<CO::Transform>());
-    signature.set(ecs.GetComponentType<CO::Mesh>());
-    ecs.SetSystemSignature<RendererSystem>(signature);
+    auto collisionHandler = ecs.RegisterSystem<CollisionHandlerSystem>();
+    collisionHandler->Initialize();
+
+    auto physics = ecs.RegisterSystem<PhysicsSystem>();
+    physics->Initialize();
 
     // sample 3 meshes
     Entity a = ecs.CreateEmptyEntity();
@@ -125,16 +135,24 @@ int main(int argc, char* argv[])
     Entity c = ecs.CreateEmptyEntity();
 
     ecs.AddComponent(a, CO::Transform{V3_ZERO, Q_IDENTITY, V3_ONE});
-    ecs.AddComponent(b, CO::Transform{v3(3.f, 0.f, -2.f), Q_IDENTITY, V3_ONE});
-    ecs.AddComponent(c, CO::Transform{v3(-7.f, 0.f, -1.f), Q_IDENTITY, V3_ONE});
+    ecs.AddComponent(b, CO::Transform{v3(0.f, 2.f, 0.f), Q_IDENTITY, V3_ONE});
+    ecs.AddComponent(c, CO::Transform{v3(0.f, 4.f, 0.f), Q_IDENTITY, V3_ONE});
+
+    InitializeColliderToEntity(a, V3_ZERO, V3_ONE);
+    InitializeColliderToEntity(b, V3_ZERO, V3_ONE);
+    InitializeColliderToEntity(c, V3_ZERO, V3_ONE);
+    ecs.AddComponent(b, CO::PhysicsBody());
+    ecs.AddComponent(c, CO::PhysicsBody());
 
     CO::Mesh mesh = {};
     CO::Mesh mesh2 = {};
     CO::Mesh mesh3 = {};
     mesh.active = true;
+    mesh2.active = true;
+    mesh3.active = true;
     renderer->RegisterMeshDefinitionToMesh(mesh, Rendering::Procedural::PrimitiveBox(V3_ONE));
     renderer->RegisterMeshDefinitionToMesh(mesh2, Rendering::Procedural::PrimitivePyramid(V3_ONE));
-    renderer->RegisterMeshDefinitionToMesh(mesh3, Rendering::Procedural::PrimitiveSphere(16, 8, 1.f));
+    renderer->RegisterMeshDefinitionToMesh(mesh3, Rendering::Procedural::PrimitiveSphere(8, 4, 0.5f));
     ecs.AddComponent(a, mesh);
     ecs.AddComponent(b, mesh2);
     ecs.AddComponent(c, mesh3);
@@ -157,20 +175,28 @@ int main(int argc, char* argv[])
 
         frameAccumulator += eCTX.dt;
 
+        //=UPDATE=========================================================
         Update(&eCTX);
+        //================================================================
 
         eCTX.runtime += eCTX.dt;
 
         // accumulate time between frame and run x amount of physics updates until all accumulated time is out before moving on
         while (frameAccumulator >= FIXED_TIME_STEP)
         {
+            // FIXED UPDATE     ==========================================
             FixedUpdate(&eCTX);
+            collisionHandler->FixedUpdate(&eCTX);
+            physics->FixedUpdate(&eCTX);
+            //============================================================
 
             eCTX.physicsRuntime += FIXED_TIME_STEP;
             frameAccumulator -= FIXED_TIME_STEP;
         }
 
+        //=LATE UPDATE====================================================
         LateUpdate(&eCTX);
+        //================================================================
 
         HandleInputLifetime();
 

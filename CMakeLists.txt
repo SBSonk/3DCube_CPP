@@ -16,6 +16,7 @@ add_executable(spinning-shapes
     
     src/core/defs.h
 
+    # ecs related files
     src/core/ecs.hpp
     src/core/systemmanager.hpp
     src/core/componentmanager.hpp
@@ -24,9 +25,11 @@ add_executable(spinning-shapes
     src/core/entityhandler.h
     src/core/entityhandler.cpp
 
+    # core engine files
     src/core/input.h
     src/core/input.cpp
 
+    # rendering
     src/rendering/loadshader.h
     src/rendering/loadshader.cpp
 
@@ -37,6 +40,14 @@ add_executable(spinning-shapes
 
     src/systems/renderersystem.h
     src/systems/renderersystem.cpp
+    src/systems/collisionsystem.h
+    src/systems/collisionsystem.cpp
+    src/systems/physicssystem.h
+    src/systems/physicssystem.cpp
+    
+    # helpers
+    src/helper/ease.h
+    src/helper/aabb.h
 )
 
 target_include_directories(spinning-shapes PRIVATE

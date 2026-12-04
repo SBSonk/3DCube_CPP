@@ -36,4 +36,6 @@ class RendererSystem : public System
         void Render(const EngineCtx *eCtx, const RenderCtx *rCtx);
 
         static void RegisterMeshDefinitionToMesh(CO::Mesh &mesh, const Rendering::MeshDefinition meshDefinition);
+
+        void Initialize() override;
 };

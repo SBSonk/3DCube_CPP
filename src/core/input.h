@@ -16,6 +16,9 @@ enum class InputButton
 
     KEY_ESCAPE,
 
+    KEY_Q,
+    KEY_E,
+
     KEY_W,
     KEY_A,
     KEY_S,
@@ -57,6 +60,9 @@ inline constexpr char *InputButtonToString(const InputButton button)
     {
         case InputButton::KEY_ESCAPE: return "ESCAPE";
 
+        case InputButton::KEY_E: return "E";
+        case InputButton::KEY_Q: return "Q";
+
         case InputButton::KEY_W: return "W";
         case InputButton::KEY_A: return "A";
         case InputButton::KEY_S: return "S";
@@ -88,6 +94,9 @@ inline constexpr InputButton SDLKeyToInputButton(const SDL_Keycode keycode)
     switch(keycode)
     {
         case SDLK_ESCAPE: return InputButton::KEY_ESCAPE;
+
+        case SDLK_q: return InputButton::KEY_Q;
+        case SDLK_e: return InputButton::KEY_E;
 
         case SDLK_w: return InputButton::KEY_W;
         case SDLK_a: return InputButton::KEY_A;

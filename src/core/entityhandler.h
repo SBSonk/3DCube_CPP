@@ -3,8 +3,6 @@
 #include <queue>
 #include <bitset>
 
-using Signature = std::bitset<MAX_COMPONENTS>;
-
 // ref: https://austinmorlan.com/posts/entity_component_system/
 
 class EntityHandler

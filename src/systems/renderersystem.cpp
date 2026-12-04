@@ -29,6 +29,15 @@ void RenderMesh(CO::Mesh &mesh)
     glDisableVertexAttribArray(0);
 }
 
+void RendererSystem::Initialize()
+{
+    Signature signature;
+    signature.set(ecs.GetComponentType<CO::Transform>());
+    signature.set(ecs.GetComponentType<CO::Mesh>());
+    
+    ecs.SetSystemSignature<RendererSystem>(signature);
+}
+
 void RendererSystem::RegisterMeshDefinitionToMesh(CO::Mesh &mesh, const Rendering::MeshDefinition meshDefinition)
 {
     glGenVertexArrays(1, &mesh.vertex_array_id);
@@ -74,14 +83,19 @@ void RendererSystem::Render(const EngineCtx *eCtx, const RenderCtx *rCtx)
         CO::Transform &t = ecs.GetComponent<CO::Transform>(entity);
         CO::Mesh &m = ecs.GetComponent<CO::Mesh>(entity);
 
+        if (!m.active) continue;
+
         // model matrix
         mat4 rotation = mat4(1.0f);
-        rotation = glm::rotate(rotation, glm::radians(50.f) * float(eCtx->physicsRuntime), v3(0.5f, 1.f, 0.f));
+        //rotation = glm::rotate(rotation, glm::radians(50.f) * float(eCtx->physicsRuntime), v3(0.5f, 1.f, 0.f));
 
         mat4 translation = mat4(1.0f);
         translation = glm::translate(translation, t.position);
 
-        mat4 modelMatrix = translation * rotation;
+        mat4 scale = mat4(1.0f);
+        scale = glm::scale(scale, t.scale);
+
+        mat4 modelMatrix = scale * translation * rotation;
 
         // apply trs to vertex shader
         int modelLoc = glGetUniformLocation(programID, "model");

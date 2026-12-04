@@ -10,6 +10,9 @@ class System
 {
     public:
         std::set<Entity> entities;
+
+        // Define signatures here
+        virtual void Initialize() = 0; 
 };
 
 class SystemManager

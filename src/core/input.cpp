@@ -21,6 +21,9 @@ void InitializeInputSystem()
     // register inputs
     RegisterInput(InputButton::KEY_ESCAPE);
     
+    RegisterInput(InputButton::KEY_Q);
+    RegisterInput(InputButton::KEY_E);
+    
     RegisterInput(InputButton::KEY_W);
     RegisterInput(InputButton::KEY_S);
     RegisterInput(InputButton::KEY_A);
